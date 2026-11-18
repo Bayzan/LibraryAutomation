@@ -1,0 +1,7 @@
+# Eclipse'in derlediği dosyalar
+bin/
+*.class
+
+# ISletim sistemi
+*.log
+*~
