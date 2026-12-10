@@ -9,6 +9,8 @@ import javax.swing.border.EmptyBorder;
 import Helper.DBConnection;
 import Helper.Helper;
 import Helper.YumusakButon;
+import Model.Admin;
+import Model.User;
 import Model.Vatandas;
 
 import java.awt.Color;
@@ -60,6 +62,7 @@ public class AnaSayfaGUI extends JFrame {
 		setResizable(false);
 		setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 		setBounds(100, 100, 750, 520);
+		setLocationRelativeTo(null);
 		contentPane = new JPanel();
 		contentPane.setBackground(new Color(153, 153, 153));
 		contentPane.setBorder(new EmptyBorder(5, 5, 5, 5));
@@ -104,37 +107,31 @@ public class AnaSayfaGUI extends JFrame {
 			public void actionPerformed(ActionEvent arg0) {
 				if (fld_email.getText().length() == 0 || fld_password.getPassword().length == 0) {
 					Helper.showMsg("fill");
-				} else {
-					boolean key = true;
-					try {
-						Connection con = conn.connDb();
-						Statement st = con.createStatement();
-						ResultSet rs = st.executeQuery("SELECT * FROM user");
+					return;
+				}
 
-						while (rs.next()) {
-							if (fld_email.getText().equals(rs.getString("mail"))
-									&& new String(fld_password.getPassword()).equals(rs.getString("password"))) {
-								if (rs.getString("type").equals("vatandas")) {
-									Vatandas vatandas = new Vatandas();
-									vatandas.setId(rs.getInt("id"));
-									vatandas.setName(rs.getString("name"));
-									vatandas.setType(rs.getString("type"));
-									vatandas.setMail(rs.getString("mail"));
-									vatandas.setPassword(rs.getString("password"));
-									VatandasAnaSayfaGUI vANAGUI = new VatandasAnaSayfaGUI(vatandas);
-									vANAGUI.setVisible(true);
-									dispose();
-									key = false;
-								}
-							}
-						}
-					} catch (SQLException e) {
-						e.printStackTrace();
-					}
-					
-					if (key) {
-						Helper.showMsg("Girilen bilgilere ait bir kullanıcı bulunamadı!");
-					}
+				User bulunan = User.girisYap(fld_email.getText(), new String(fld_password.getPassword()));
+
+				if (bulunan == null) {
+					Helper.showMsg("Girilen bilgilere ait bir kullanıcı bulunamadı!");
+				} else if (bulunan.getType().equals("vatandas")) {
+					Vatandas vatandas = new Vatandas();
+					vatandas.setId(bulunan.getId());
+					vatandas.setName(bulunan.getName());
+					vatandas.setType(bulunan.getType());
+					vatandas.setMail(bulunan.getMail());
+					VatandasAnaSayfaGUI vANAGUI = new VatandasAnaSayfaGUI(vatandas);
+					vANAGUI.setVisible(true);
+					dispose();
+				} else if (bulunan.getType().equals("yonetici")) {
+					Admin admin = new Admin();
+					admin.setId(bulunan.getId());
+					admin.setName(bulunan.getName());
+					admin.setType(bulunan.getType());
+					admin.setMail(bulunan.getMail());
+					YoneticiAnaSayfaGUI yANAGUI = new YoneticiAnaSayfaGUI(admin);
+					yANAGUI.setVisible(true);
+					dispose();
 				}
 			}
 		});
@@ -145,6 +142,7 @@ public class AnaSayfaGUI extends JFrame {
 		JButton btn_giris_1 = new JButton("Kayıt Ol");
 		btn_giris_1.setFont(new Font("Dialog", Font.BOLD, 15));
 		btn_giris_1.setBounds(631, 403, 107, 32);
+		btn_giris_1.addActionListener(e -> new KayitOlPenceresi(this).setVisible(true));
 		contentPane.add(btn_giris_1);
 
 		JLabel lblHesabnYoksaKayt = new JLabel("Hesabın Yoksa");

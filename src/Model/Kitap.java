@@ -31,6 +31,28 @@ public class Kitap {
 
 	}
 
+	// Bu kitabın bilgilerini veritabanında (id'si aynı olan satıra) yazar
+	public boolean guncelle() {
+		String sql = "UPDATE books SET name = ?, author_name = ?, publisher = ?,page_number = ?, publish_date = ?, book_count = ?, category = ?, language = ?, cover_image = ? WHERE id = ?";
+		DBConnection conn = new DBConnection();
+		try (Connection con = conn.connDb(); PreparedStatement ps = con.prepareStatement(sql)) {
+			ps.setString(1, name);
+			ps.setString(2, authorName);
+			ps.setString(3, publisher);
+			ps.setInt(4, pageNumber);
+			ps.setInt(5, publishDate);
+			ps.setInt(6, count);
+			ps.setString(7, category);
+			ps.setString(8, language);
+			ps.setString(9, coverImage);
+			ps.setInt(10, id);
+			return ps.executeUpdate() > 0;
+		} catch (SQLException e1) {
+			e1.printStackTrace();
+			return false;
+		}
+	}
+
 	public static ArrayList<Kitap> getKitapList() {
 		ArrayList<Kitap> liste = new ArrayList<>();
 		DBConnection conn = new DBConnection();
@@ -164,6 +186,26 @@ public class Kitap {
 		}
 		System.out.println(liste);
 		return liste;
+	}
+
+	public boolean ekle() {
+		String sql = "INSERT INTO books (name, author_name, publisher, page_number, publish_date, book_count, category, language, cover_image) VALUES (?,?,?,?,?,?,?,?,?)";
+		DBConnection conn = new DBConnection();
+		try (Connection con = conn.connDb(); PreparedStatement ps = con.prepareStatement(sql)) {
+			ps.setString(1, name);
+			ps.setString(2, authorName);
+			ps.setString(3, publisher);
+			ps.setInt(4, pageNumber);
+			ps.setInt(5, publishDate);
+			ps.setInt(6, count);
+			ps.setString(7, category);
+			ps.setString(8, language);
+			ps.setString(9, coverImage);
+			return ps.executeUpdate() > 0;
+		} catch (SQLException e1) {
+			e1.printStackTrace();
+			return false;
+		}
 	}
 
 	public String getPubliser() {

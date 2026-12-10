@@ -6,6 +6,7 @@ import javax.swing.JFrame;
 import javax.swing.JPanel;
 import javax.swing.border.EmptyBorder;
 
+import Helper.DBConnection;
 import Helper.Helper;
 import Model.Vatandas;
 
@@ -28,6 +29,9 @@ import javax.swing.BoxLayout;
 import Model.Kitap;
 import Model.Loan;
 import java.awt.event.ActionListener;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.awt.event.ActionEvent;
 import javax.swing.JComboBox;
@@ -45,6 +49,7 @@ public class VatandasAnaSayfaGUI extends JFrame {
 	private JComboBox<String> comboBox_kategori;
 	private JComboBox<String> comboBox_dil;
 	private ArrayList<Kitap> oduncKitaplar;
+	private JLabel lbl_kitapSayisi;
 
 	/**
 	 * Launch the application.
@@ -72,6 +77,7 @@ public class VatandasAnaSayfaGUI extends JFrame {
 		setTitle("Kütüphane Yönetim Sistemi");
 		setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
 		setBounds(100, 100, 1143, 691);
+		setLocationRelativeTo(null);
 		w_pane = new JPanel();
 		w_pane.setBackground(new Color(255, 239, 213));
 		w_pane.setBorder(new EmptyBorder(5, 5, 5, 5));
@@ -101,6 +107,7 @@ public class VatandasAnaSayfaGUI extends JFrame {
 		kartAlani = new JPanel();
 		kartAlani.setLayout(new BoxLayout(kartAlani, BoxLayout.Y_AXIS));
 		w_scrollKitaplar.setViewportView(kartAlani);
+		w_scrollKitaplar.getVerticalScrollBar().setUnitIncrement(20);
 
 		JLabel lblNewLabel_2 = new JLabel("Kategori");
 		lblNewLabel_2.setForeground(Color.WHITE);
@@ -148,24 +155,26 @@ public class VatandasAnaSayfaGUI extends JFrame {
 		w_tabpane.addTab("Kitaplarım", null, panel_teslimEt, null);
 		panel_teslimEt.setLayout(null);
 
-		JLabel lbl_kitapSayisi = new JLabel(Loan.aktifOduncSayisi(vatandas.getId()) + " adet kitap ödünç aldınız.");
+		lbl_kitapSayisi = new JLabel("Mevcut kitap sayınız : " + Loan.aktifOduncSayisi(vatandas.getId()));
 		lbl_kitapSayisi.setFont(new Font("Dialog", Font.BOLD, 16));
 		lbl_kitapSayisi.setBounds(24, 23, 254, 33);
 		panel_teslimEt.add(lbl_kitapSayisi);
 
 		JScrollPane scrollPane_oduncKitaplar = new JScrollPane();
-		scrollPane_oduncKitaplar.setBounds(24, 68, 1037, 406);
+		scrollPane_oduncKitaplar.setBounds(0, 68, 1086, 436);
 		panel_teslimEt.add(scrollPane_oduncKitaplar);
 
 		oduncAlani = new JPanel();
 		oduncAlani.setLayout(new BoxLayout(oduncAlani, BoxLayout.Y_AXIS));
 		scrollPane_oduncKitaplar.setViewportView(oduncAlani);
+		scrollPane_oduncKitaplar.getVerticalScrollBar().setUnitIncrement(20);
 
 		KitaplarıListele();
+		OduncKitaplarıListele();
 		// kartAlani.add(new KitapKarti(Kitap.getKitapList().get(0)));
 
 		JLabel lblNewLabel_1 = new JLabel("Bulmak  istediğiniz kitabı yazın");
-		lblNewLabel_1.setBounds(281, 30, 236, 34);
+		lblNewLabel_1.setBounds(294, 30, 236, 34);
 		w_pane.add(lblNewLabel_1);
 		lblNewLabel_1.setForeground(Color.BLACK);
 		lblNewLabel_1.setFont(new Font("Cantarell", Font.ITALIC, 16));
@@ -173,7 +182,7 @@ public class VatandasAnaSayfaGUI extends JFrame {
 		fld_kitapName = new JTextField();
 		fld_kitapName.setForeground(Color.BLACK);
 		fld_kitapName.setBackground(Color.WHITE);
-		fld_kitapName.setBounds(266, 61, 584, 34);
+		fld_kitapName.setBounds(294, 61, 584, 34);
 		w_pane.add(fld_kitapName);
 		fld_kitapName.setFont(new Font("Dialog", Font.PLAIN, 16));
 		fld_kitapName.setColumns(10);
@@ -192,14 +201,18 @@ public class VatandasAnaSayfaGUI extends JFrame {
 
 	public void KitaplarıListele() {
 		for (Kitap k : Kitap.getKitapList()) {
-			kartAlani.add(new KitapKarti(k, this::oduncAl));
+			KitapKarti kart = new KitapKarti(k, this::oduncAl);
+			kart.yorumDugmesiEkle(this::yorumlariAc);
+			kartAlani.add(kart);
 		}
 	}
 
 	public void OduncKitaplarıListele() {
 		oduncKitaplar = Loan.OduncKitaplariListele(vatandas.getId());
 		for (Kitap k : oduncKitaplar) {
-			oduncAlani.add(new KitapKarti(k, this::teslimEt));
+			KitapKarti kart = new KitapKarti(k, this::teslimEt, "Geri Ver", true);
+			kart.yorumDugmesiEkle(this::yorumlariAc);
+			oduncAlani.add(kart);
 		}
 	}
 
@@ -211,7 +224,19 @@ public class VatandasAnaSayfaGUI extends JFrame {
 	}
 
 	public void teslimEt(Kitap kitap) {
-		System.out.println(kitap.getName() + " teslim edildi");
+		boolean control = Loan.KitapTeslimEt(kitap, vatandas.getId());
+		if (control == false) {
+			Helper.showMsg("error");
+			return;
+		}
+		Helper.showMsg("success");
+		oduncKitaplariniYenile();
+		KitaplariYenile();
+		labelYenile();
+	}
+
+	public void labelYenile() {
+		lbl_kitapSayisi.setText("Mevcut kitap sayınız : " + Loan.aktifOduncSayisi(vatandas.getId()));
 	}
 
 	public void ArananKitaplariListele() {
@@ -226,10 +251,17 @@ public class VatandasAnaSayfaGUI extends JFrame {
 
 		kartAlani.removeAll();
 		for (Kitap k : Kitap.filtreliKitapList(fld_kitapName.getText(), kategori, dil)) {
-			kartAlani.add(new KitapKarti(k, this::oduncAl));
+			KitapKarti kart = new KitapKarti(k, this::oduncAl);
+			kart.yorumDugmesiEkle(this::yorumlariAc);
+			kartAlani.add(kart);
 		}
 		kartAlani.revalidate();
 		kartAlani.repaint();
+	}
+
+	public void yorumlariAc(Kitap kitap) {
+		YorumPenceresi pencere = new YorumPenceresi(this, kitap, vatandas.getId());
+		pencere.setVisible(true);
 	}
 
 	public void KitaplariYenile() {
@@ -256,6 +288,8 @@ public class VatandasAnaSayfaGUI extends JFrame {
 		if (Loan.oduncAl(vatandas.getId(), kitap.getId())) {
 			Helper.showMsg("success");
 			KitaplariYenile();
+			oduncKitaplariniYenile();
+			labelYenile();
 
 		} else {
 			Helper.showMsg("Kitap ödünç alınamadı");

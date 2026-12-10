@@ -5,6 +5,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 
 import Helper.DBConnection;
@@ -81,15 +82,47 @@ public class Loan {
 		}
 
 	}
-	
+
+	public static boolean KitapTeslimEt(Kitap kitap, int userID) {
+		DBConnection conn = new DBConnection();
+		Connection con = conn.connDb();
+		try {
+			con.setAutoCommit(false);
+			PreparedStatement ps = con.prepareStatement("UPDATE loans SET return_date = CURDATE() WHERE book_id = ? AND user_id = ? AND return_date IS NULL");
+			ps.setInt(1, kitap.getId());
+			ps.setInt(2, userID);
+			int control = ps.executeUpdate();
+			if(control==0) {
+				con.rollback();
+				return false;
+			}
+			
+			PreparedStatement ps2 = con.prepareStatement("UPDATE books SET book_count = book_count + 1 WHERE id = ?");
+			ps2.setInt(1, kitap.getId());
+			ps2.executeUpdate();
+			
+			con.commit();
+			return true;
+		}catch(SQLException e1) {
+			e1.printStackTrace();
+			try {
+				con.rollback();
+			}catch(SQLException e2) {
+				e2.printStackTrace();
+			}
+			return false;
+		}
+	}
+
 	public static ArrayList<Kitap> OduncKitaplariListele(int user_id) {
 		ArrayList<Kitap> liste = new ArrayList<>();
 		DBConnection conn = new DBConnection();
 		Kitap kitap;
-		String query = "SELECT B.* L.loan_date L.due_date FROM books AS B INNER JOIN loans as L ON B.id=L.book_id WHERE L.user_id = ? AND L.return_date IS NULL";
-		try (Connection con = conn.connDb(); PreparedStatement ps = con.prepareStatement(query)){
+		String query = "SELECT B.*, L.loan_date ,L.due_date FROM books AS B INNER JOIN loans as L ON B.id=L.book_id WHERE L.user_id = ? AND L.return_date IS NULL";
+		try (Connection con = conn.connDb(); PreparedStatement ps = con.prepareStatement(query)) {
+			ps.setInt(1, user_id);
 			ResultSet rs = ps.executeQuery();
-			while(rs.next()) {
+			while (rs.next()) {
 				kitap = new Kitap();
 				kitap.setId(rs.getInt("id"));
 				kitap.setPageNumber(rs.getInt("page_number"));
@@ -103,7 +136,7 @@ public class Loan {
 				kitap.setCoverImage(rs.getString("cover_image"));
 				liste.add(kitap);
 			}
-		}catch(SQLException e) {
+		} catch (SQLException e) {
 			e.printStackTrace();
 		}
 		return liste;

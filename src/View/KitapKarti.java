@@ -4,6 +4,7 @@ import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Font;
+import java.awt.GridLayout;
 import java.awt.Image;
 import java.net.URL;
 
@@ -19,9 +20,16 @@ import java.util.function.Consumer;
 import Model.Kitap;
 
 public class KitapKarti extends JPanel {
+	private Kitap kitap;
+	private JPanel butonPaneli;
 
-	public KitapKarti(Kitap kitap, Consumer<Kitap> oduncAlIslemi) {
+	public KitapKarti(Kitap kitap, Consumer<Kitap> islem) {
+		this(kitap, islem, "Ödünç Al", kitap.getCount() > 0);
+	}
+
+	public KitapKarti(Kitap kitap, Consumer<Kitap> islem, String dugmeYazisi, boolean dugmeAktif) {
 		setLayout(new BorderLayout(15, 0));
+		this.kitap = kitap;
 		setBorder(BorderFactory.createCompoundBorder(BorderFactory.createLineBorder(Color.LIGHT_GRAY),
 				BorderFactory.createEmptyBorder(10, 10, 10, 10)));
 		setPreferredSize(new Dimension(800, 150));
@@ -46,10 +54,23 @@ public class KitapKarti extends JPanel {
 		add(bilgi, BorderLayout.CENTER);
 
 		// SAĞ: buton
-		JButton btnOdunc = new JButton("Ödünç Al");
-		btnOdunc.addActionListener(e -> oduncAlIslemi.accept(kitap));
-		btnOdunc.setEnabled(kitap.getCount() > 0);
-		add(btnOdunc, BorderLayout.EAST);
+		JButton btnOdunc = new JButton(dugmeYazisi);
+		btnOdunc.addActionListener(e -> islem.accept(kitap));
+		btnOdunc.setEnabled(dugmeAktif);
+
+		butonPaneli = new JPanel(new GridLayout(0, 1, 0, 8));
+		butonPaneli.setOpaque(false);
+		butonPaneli.add(btnOdunc);
+		add(butonPaneli, BorderLayout.EAST);
+	}
+
+	// Karta "Yorumlar" düğmesi ekler. Çağrılmazsa kartta düğme olmaz.
+	public void yorumDugmesiEkle(Consumer<Kitap> islem) {
+		JButton btnYorumlar = new JButton("Yorumlar");
+		btnYorumlar.addActionListener(e -> islem.accept(kitap));
+		butonPaneli.add(btnYorumlar);
+		revalidate();
+		repaint();
 	}
 
 	private JLabel kapakEtiketiOlustur(String dosyaAdi) {
