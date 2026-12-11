@@ -2,10 +2,13 @@ package View;
 
 import java.awt.BorderLayout;
 import java.awt.Color;
+import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.GridLayout;
 import java.awt.Image;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.net.URL;
 
 import javax.swing.BorderFactory;
@@ -15,6 +18,7 @@ import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.SwingConstants;
+import javax.swing.SwingUtilities;
 import java.util.function.Consumer;
 
 import Model.Kitap;
@@ -62,6 +66,19 @@ public class KitapKarti extends JPanel {
 		butonPaneli.setOpaque(false);
 		butonPaneli.add(btnOdunc);
 		add(butonPaneli, BorderLayout.EAST);
+
+		// Kartın kendisine tıklanınca detay ve özet penceresi açılır
+		setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
+		addMouseListener(new MouseAdapter() {
+			@Override
+			public void mouseClicked(MouseEvent e) {
+				detayAc();
+			}
+		});
+	}
+
+	private void detayAc() {
+		new KitapDetayPenceresi(SwingUtilities.getWindowAncestor(this), kitap).setVisible(true);
 	}
 
 	// Karta "Yorumlar" düğmesi ekler. Çağrılmazsa kartta düğme olmaz.

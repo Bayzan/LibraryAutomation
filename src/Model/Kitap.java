@@ -126,13 +126,16 @@ public class Kitap {
 		ArrayList<Kitap> liste = new ArrayList<>();
 		Kitap kitap = null;
 		DBConnection conn = new DBConnection();
-		String sql = "SELECT * FROM books WHERE name LIKE ? AND (? IS NULL OR category = ?) AND (? IS NULL OR language = ?)";
+		// aranan yazı kitap adında YA DA yazar adında geçebilir
+		String sql = "SELECT * FROM books WHERE (name LIKE ? OR author_name LIKE ?) AND (? IS NULL OR category = ?) AND (? IS NULL OR language = ?)";
 		try (Connection con = conn.connDb(); PreparedStatement ps = con.prepareStatement(sql)) {
-			ps.setString(1, "%" + kitap_name + "%");
-			ps.setString(2, kategori);
+			String aranan = "%" + kitap_name.trim() + "%";
+			ps.setString(1, aranan);
+			ps.setString(2, aranan);
 			ps.setString(3, kategori);
-			ps.setString(4, dil);
+			ps.setString(4, kategori);
 			ps.setString(5, dil);
+			ps.setString(6, dil);
 			try (ResultSet rs = ps.executeQuery()) {
 				while (rs.next()) {
 					kitap = new Kitap();
@@ -191,7 +194,8 @@ public class Kitap {
 	public boolean ekle() {
 		String sql = "INSERT INTO books (name, author_name, publisher, page_number, publish_date, book_count, category, language, cover_image) VALUES (?,?,?,?,?,?,?,?,?)";
 		DBConnection conn = new DBConnection();
-		try (Connection con = conn.connDb(); PreparedStatement ps = con.prepareStatement(sql)) {
+		try (Connection con = conn.connDb();
+				PreparedStatement ps = con.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
 			ps.setString(1, name);
 			ps.setString(2, authorName);
 			ps.setString(3, publisher);
@@ -201,9 +205,49 @@ public class Kitap {
 			ps.setString(7, category);
 			ps.setString(8, language);
 			ps.setString(9, coverImage);
-			return ps.executeUpdate() > 0;
+			if (ps.executeUpdate() == 0) {
+				return false;
+			}
+			// veritabanının verdiği yeni id'yi al (özeti kaydederken lazım)
+			try (ResultSet anahtar = ps.getGeneratedKeys()) {
+				if (anahtar.next()) {
+					id = anahtar.getInt(1);
+				}
+			}
+			return true;
 		} catch (SQLException e1) {
 			e1.printStackTrace();
+			return false;
+		}
+	}
+
+	// id'si verilen kitabın özetini getirir, özet yoksa boş yazı döner
+	public static String ozetGetir(int kitapId) {
+		DBConnection conn = new DBConnection();
+		try (Connection con = conn.connDb();
+				PreparedStatement ps = con.prepareStatement("SELECT ozet FROM books WHERE id = ?")) {
+			ps.setInt(1, kitapId);
+			try (ResultSet rs = ps.executeQuery()) {
+				if (rs.next() && rs.getString("ozet") != null) {
+					return rs.getString("ozet");
+				}
+			}
+		} catch (SQLException e) {
+			e.printStackTrace();
+		}
+		return "";
+	}
+
+	// id'si verilen kitabın özetini yazar
+	public static boolean ozetKaydet(int kitapId, String ozet) {
+		DBConnection conn = new DBConnection();
+		try (Connection con = conn.connDb();
+				PreparedStatement ps = con.prepareStatement("UPDATE books SET ozet = ? WHERE id = ?")) {
+			ps.setString(1, ozet.isEmpty() ? null : ozet);
+			ps.setInt(2, kitapId);
+			return ps.executeUpdate() > 0;
+		} catch (SQLException e) {
+			e.printStackTrace();
 			return false;
 		}
 	}

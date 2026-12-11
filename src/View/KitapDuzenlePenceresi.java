@@ -13,6 +13,8 @@ import javax.swing.JDialog;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JTextArea;
 import javax.swing.JTextField;
 
 import Helper.Helper;
@@ -28,6 +30,7 @@ public class KitapDuzenlePenceresi extends JDialog {
 	private boolean yeniMi;
 
 	private JTextField txtAd, txtYazar, txtYayinevi, txtYil, txtSayfa, txtKategori, txtDil, txtStok, txtKapak;
+	private JTextArea txtOzet;
 
 	public KitapDuzenlePenceresi(Window sahip, Kitap kitap) {
 		super(sahip, kitap.getId() == 0 ? "Yeni Kitap" : "Kitap Düzenle", Dialog.ModalityType.APPLICATION_MODAL);
@@ -35,7 +38,7 @@ public class KitapDuzenlePenceresi extends JDialog {
 		this.yeniMi = kitap.getId() == 0;
 
 		setDefaultCloseOperation(DISPOSE_ON_CLOSE);
-		setSize(500, 480);
+		setSize(500, 640);
 		setResizable(false);
 		setLocationRelativeTo(sahip);
 
@@ -56,7 +59,21 @@ public class KitapDuzenlePenceresi extends JDialog {
 		txtDil = alanEkle(form, "Dil", kitap.getLanguage());
 		txtStok = alanEkle(form, "Stok", yeniMi ? "" : String.valueOf(kitap.getCount()));
 		txtKapak = alanEkle(form, "Kapak dosya adı", kitap.getCoverImage());
-		icerik.add(form, BorderLayout.CENTER);
+
+		// Özet çok satırlı olduğu için formun altında ayrı bir kutuda
+		txtOzet = new JTextArea(yeniMi ? "" : Kitap.ozetGetir(kitap.getId()));
+		txtOzet.setLineWrap(true);
+		txtOzet.setWrapStyleWord(true);
+		txtOzet.setCaretPosition(0);
+		JScrollPane ozetKaydirma = new JScrollPane(txtOzet);
+		ozetKaydirma.setBorder(BorderFactory.createTitledBorder("Özet"));
+		ozetKaydirma.setOpaque(false);
+
+		JPanel orta = new JPanel(new BorderLayout(0, 8));
+		orta.setOpaque(false);
+		orta.add(form, BorderLayout.NORTH);
+		orta.add(ozetKaydirma, BorderLayout.CENTER);
+		icerik.add(orta, BorderLayout.CENTER);
 
 		// ALT : stok uyarısı ve dugmeler
 		JButton btnKaydet = new JButton("Kaydet");
@@ -149,6 +166,12 @@ public class KitapDuzenlePenceresi extends JDialog {
 			return;
 		}
 
+		String ozet = txtOzet.getText().trim();
+		if (ozet.length() > 3000) {
+			uyar("Özet en fazla 3000 karakter olabilir.");
+			return;
+		}
+
 		// Kapak boş bırakılırsa veritabanına "yok" (null) yazılır
 		String kapakDegeri = kapak.isEmpty() ? null : kapak;
 
@@ -157,7 +180,11 @@ public class KitapDuzenlePenceresi extends JDialog {
 		boolean basarili = yeniMi ? yeni.ekle() : yeni.guncelle();
 		if (basarili) {
 			kaydedildi = true;
-			uyar(yeniMi ? "Kitap eklendi." : "Kitap güncellendi.");
+			if (!Kitap.ozetKaydet(yeni.getId(), ozet)) {
+				uyar("Kitap kaydedildi ama özet kaydedilemedi.");
+			} else {
+				uyar(yeniMi ? "Kitap eklendi." : "Kitap güncellendi.");
+			}
 			dispose();
 		} else {
 			uyar("Kitap güncellenemedi.");

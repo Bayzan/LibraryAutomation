@@ -173,8 +173,8 @@ public class VatandasAnaSayfaGUI extends JFrame {
 		OduncKitaplarıListele();
 		// kartAlani.add(new KitapKarti(Kitap.getKitapList().get(0)));
 
-		JLabel lblNewLabel_1 = new JLabel("Bulmak  istediğiniz kitabı yazın");
-		lblNewLabel_1.setBounds(294, 30, 236, 34);
+		JLabel lblNewLabel_1 = new JLabel("Kitap adı veya yazar yazın");
+		lblNewLabel_1.setBounds(294, 30, 320, 34);
 		w_pane.add(lblNewLabel_1);
 		lblNewLabel_1.setForeground(Color.BLACK);
 		lblNewLabel_1.setFont(new Font("Cantarell", Font.ITALIC, 16));
@@ -186,6 +186,7 @@ public class VatandasAnaSayfaGUI extends JFrame {
 		w_pane.add(fld_kitapName);
 		fld_kitapName.setFont(new Font("Dialog", Font.PLAIN, 16));
 		fld_kitapName.setColumns(10);
+		fld_kitapName.addActionListener(e -> ArananKitaplariListele()); // Enter'a basınca da arar
 
 		JButton btn_kitapAra = new JButton("Ara");
 		btn_kitapAra.addActionListener(new ActionListener() {
