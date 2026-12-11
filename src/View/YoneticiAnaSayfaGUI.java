@@ -53,6 +53,7 @@ public class YoneticiAnaSayfaGUI extends JFrame {
 		sekmeler.addTab("Ödünç Takibi", new OduncSekmesi());
 		sekmeler.addTab("Yorumlar", new YorumlarSekmesi());
 		sekmeler.addTab("İstatistikler", new IstatistiklerSekmesi());
+		sekmeler.addTab("Asistan", new AsistanSekmesi());
 		icerik.add(sekmeler, BorderLayout.CENTER);
 	}
 
