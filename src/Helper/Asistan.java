@@ -6,14 +6,18 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.sql.Connection;
 import java.sql.DriverManager;
+import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.util.ArrayList;
 import java.util.Scanner;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+
+import Model.Istatistik;
 
 public class Asistan {
 
@@ -51,6 +55,9 @@ public class Asistan {
 
 					  Soru: Toplam kaç adet kitap var?
 				      SQL: SELECT SUM(book_count) FROM books
+				      
+				      Soru: En az okunan kitaplar hangileri?
+					  SQL: SELECT books.name, COUNT(loans.id) AS adet FROM books LEFT JOIN loans ON loans.book_id = books.id GROUP BY books.id, books.name ORDER BY adet ASC LIMIT 5
 
 			          Soru: """;
 
@@ -114,6 +121,28 @@ public class Asistan {
 		} catch (SQLException e) {
 			return "Sorgu çalışmadı: " + e.getMessage();
 		}
+	}
+
+	public static ArrayList<Istatistik> grafikVerisi(String sql) throws SQLException {
+		ArrayList<Istatistik> liste = new ArrayList<Istatistik>();
+		if (!sql.trim().toUpperCase().startsWith("SELECT")) {
+			return liste;
+		}
+
+		try (Connection con = DriverManager.getConnection("jdbc:mariadb://localhost:3306/Library", "asistan",
+				"asistan123"); Statement st = con.createStatement()) {
+			st.setMaxRows(20);
+
+			try (ResultSet rs = st.executeQuery(sql)) {
+				if (rs.getMetaData().getColumnCount() != 2) {
+					return liste;
+				}
+				while (rs.next()) {
+					liste.add(new Istatistik(rs.getString(1), rs.getInt(2)));
+				}
+			}
+		}
+		return liste;
 	}
 
 	public static void main(String[] args) throws Exception {
