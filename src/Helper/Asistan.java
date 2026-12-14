@@ -1,9 +1,12 @@
 package Helper;
 
+import java.io.FileReader;
+import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
@@ -12,6 +15,7 @@ import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
+import java.util.Properties;
 import java.util.Scanner;
 
 import com.google.gson.JsonObject;
@@ -55,7 +59,7 @@ public class Asistan {
 
 					  Soru: Toplam kaç adet kitap var?
 				      SQL: SELECT SUM(book_count) FROM books
-				      
+
 				      Soru: En az okunan kitaplar hangileri?
 					  SQL: SELECT books.name, COUNT(loans.id) AS adet FROM books LEFT JOIN loans ON loans.book_id = books.id GROUP BY books.id, books.name ORDER BY adet ASC LIMIT 5
 
@@ -99,8 +103,7 @@ public class Asistan {
 			return "Güvenlik: Sadece SELECT sorguları çalıştırılır.";
 		}
 
-		try (Connection con = DriverManager.getConnection("jdbc:mariadb://localhost:3306/Library", "asistan",
-				"asistan123"); Statement st = con.createStatement()) {
+		try (Connection con = asistanBaglantisi(); Statement st = con.createStatement()) {
 			st.setMaxRows(20);
 
 			try (ResultSet rs = st.executeQuery(temiz)) {
@@ -129,8 +132,7 @@ public class Asistan {
 			return liste;
 		}
 
-		try (Connection con = DriverManager.getConnection("jdbc:mariadb://localhost:3306/Library", "asistan",
-				"asistan123"); Statement st = con.createStatement()) {
+		try (Connection con = asistanBaglantisi(); Statement st = con.createStatement()) {
 			st.setMaxRows(20);
 
 			try (ResultSet rs = st.executeQuery(sql)) {
@@ -143,6 +145,18 @@ public class Asistan {
 			}
 		}
 		return liste;
+	}
+
+	// asistanın (sadece okuyan) bağlantı bilgisi de db.properties'ten geliyor
+	private static Connection asistanBaglantisi() throws SQLException {
+		Properties ayar = new Properties();
+		try (FileReader dosya = new FileReader("db.properties", StandardCharsets.UTF_8)) {
+			ayar.load(dosya);
+		} catch (IOException e) {
+			throw new SQLException("db.properties okunamadı", e);
+		}
+		return DriverManager.getConnection(ayar.getProperty("asistan.url"), ayar.getProperty("asistan.kullanici"),
+				ayar.getProperty("asistan.sifre"));
 	}
 
 	public static void main(String[] args) throws Exception {

@@ -1,0 +1,5 @@
+# Bu dosyayı db.properties adıyla kopyalayıp kendi bilgilerinizi yazın
+url=jdbc:mariadb://localhost:3306/Library?user=javauser&password=SIFRENIZ
+asistan.url=jdbc:mariadb://localhost:3306/Library
+asistan.kullanici=asistan
+asistan.sifre=asistan123

@@ -5,3 +5,6 @@ bin/
 # ISletim sistemi
 *.log
 *~
+
+# şifre içerir, githuba gitmesin
+db.properties

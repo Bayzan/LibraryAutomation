@@ -1,8 +1,12 @@
 package Helper;
 
+import java.io.FileReader;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
+import java.util.Properties;
 
 public class DBConnection {
 
@@ -12,11 +16,13 @@ public class DBConnection {
 	}
 
 	public Connection connDb() {
-		try {
-			this.c = DriverManager
-					.getConnection("jdbc:mariadb://localhost:3306/Library?User=javauser&password=Sifre123");
-		} catch (SQLException e) {
-			// TODO Auto-generated catch block
+		// bağlantı bilgisi koddan değil, GitHub'a gitmeyen db.properties dosyasından
+		// okunuyor
+		try (FileReader dosya = new FileReader("db.properties", StandardCharsets.UTF_8)) {
+			Properties ayar = new Properties();
+			ayar.load(dosya);
+			this.c = DriverManager.getConnection(ayar.getProperty("url"));
+		} catch (IOException | SQLException e) {
 			e.printStackTrace();
 		}
 		return c;
