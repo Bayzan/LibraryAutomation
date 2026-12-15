@@ -50,6 +50,7 @@ public class VatandasAnaSayfaGUI extends JFrame {
 	private JComboBox<String> comboBox_dil;
 	private ArrayList<Kitap> oduncKitaplar;
 	private JLabel lbl_kitapSayisi;
+	private OduncGecmisiSekmesi gecmisSekmesi;
 
 	/**
 	 * Launch the application.
@@ -168,6 +169,9 @@ public class VatandasAnaSayfaGUI extends JFrame {
 		oduncAlani.setLayout(new BoxLayout(oduncAlani, BoxLayout.Y_AXIS));
 		scrollPane_oduncKitaplar.setViewportView(oduncAlani);
 		scrollPane_oduncKitaplar.getVerticalScrollBar().setUnitIncrement(20);
+		
+		gecmisSekmesi = new OduncGecmisiSekmesi(vatandas.getId());
+        w_tabpane.addTab("Ödünç Geçmişim", null, gecmisSekmesi, null);
 
 		KitaplarıListele();
 		OduncKitaplarıListele();
@@ -204,6 +208,7 @@ public class VatandasAnaSayfaGUI extends JFrame {
 		for (Kitap k : Kitap.getKitapList()) {
 			KitapKarti kart = new KitapKarti(k, this::oduncAl);
 			kart.yorumDugmesiEkle(this::yorumlariAc);
+			kart.kullaniciBelirle(vatandas.getId());
 			kartAlani.add(kart);
 		}
 	}
@@ -213,6 +218,7 @@ public class VatandasAnaSayfaGUI extends JFrame {
 		for (Kitap k : oduncKitaplar) {
 			KitapKarti kart = new KitapKarti(k, this::teslimEt, "Geri Ver", true);
 			kart.yorumDugmesiEkle(this::yorumlariAc);
+			kart.kullaniciBelirle(vatandas.getId());
 			oduncAlani.add(kart);
 		}
 	}
@@ -234,6 +240,7 @@ public class VatandasAnaSayfaGUI extends JFrame {
 		oduncKitaplariniYenile();
 		KitaplariYenile();
 		labelYenile();
+		gecmisSekmesi.yenile();
 	}
 
 	public void labelYenile() {
@@ -254,6 +261,7 @@ public class VatandasAnaSayfaGUI extends JFrame {
 		for (Kitap k : Kitap.filtreliKitapList(fld_kitapName.getText(), kategori, dil)) {
 			KitapKarti kart = new KitapKarti(k, this::oduncAl);
 			kart.yorumDugmesiEkle(this::yorumlariAc);
+			kart.kullaniciBelirle(vatandas.getId());
 			kartAlani.add(kart);
 		}
 		kartAlani.revalidate();
@@ -291,6 +299,7 @@ public class VatandasAnaSayfaGUI extends JFrame {
 			KitaplariYenile();
 			oduncKitaplariniYenile();
 			labelYenile();
+			 gecmisSekmesi.yenile();
 
 		} else {
 			Helper.showMsg("Kitap ödünç alınamadı");

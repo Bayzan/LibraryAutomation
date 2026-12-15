@@ -26,6 +26,7 @@ import Model.Kitap;
 public class KitapKarti extends JPanel {
 	private Kitap kitap;
 	private JPanel butonPaneli;
+	private int userId;
 
 	public KitapKarti(Kitap kitap, Consumer<Kitap> islem) {
 		this(kitap, islem, "Ödünç Al", kitap.getCount() > 0);
@@ -78,7 +79,12 @@ public class KitapKarti extends JPanel {
 	}
 
 	private void detayAc() {
-		new KitapDetayPenceresi(SwingUtilities.getWindowAncestor(this), kitap).setVisible(true);
+		new KitapDetayPenceresi(SwingUtilities.getWindowAncestor(this), kitap, userId).setVisible(true);
+	}
+
+	// detay penceresinde puan verebilmesi için kartı kimin gördüğünü bilmeli
+	public void kullaniciBelirle(int userId) {
+		this.userId = userId;
 	}
 
 	// Karta "Yorumlar" düğmesi ekler. Çağrılmazsa kartta düğme olmaz.

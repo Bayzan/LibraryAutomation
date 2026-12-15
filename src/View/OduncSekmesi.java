@@ -29,7 +29,7 @@ public class OduncSekmesi extends JPanel {
 	public OduncSekmesi() {
 		setLayout(new BorderLayout(0, 8));
 
-		String[] sutunlar = { "ID", "Kullanıcı", "Kitap", "Alınma", "Son tarih", "Teslim", "Durum" };
+		String[] sutunlar = { "ID", "Kullanıcı", "Kitap", "Alınma", "Son tarih", "Teslim", "Durum" , "Ceza (TL)"};
 
 		model = new DefaultTableModel(sutunlar, 0) {
 			private static final long serialVersionUID = 1L;
@@ -41,7 +41,7 @@ public class OduncSekmesi extends JPanel {
 
 			@Override
 			public Class<?> getColumnClass(int sutun) {
-				if (sutun == 0) {
+				if (sutun == 0 || sutun == 7) {
 					return Integer.class;
 				}
 				return String.class;
@@ -82,13 +82,15 @@ public class OduncSekmesi extends JPanel {
 		model.setRowCount(0);
 		kayitlar = OduncKaydi.listele();
 		int gecikmis = 0;
+		int toplamCeza = 0;
 		for (OduncKaydi k : kayitlar) {
 			model.addRow(new Object[] { k.id(), k.kullanici(), k.kitap(), k.alinma().toString(),
-					k.sonTarih().toString(), k.teslim() == null ? "-" : k.teslim().toString(), k.durum() });
+					k.sonTarih().toString(), k.teslim() == null ? "-" : k.teslim().toString(), k.durum() , k.ceza()});
 			if (k.gecikmisMi()) {
 				gecikmis++;
 			}
+			toplamCeza += k.ceza();
 		}
-		lblToplam.setText("Toplam " + kayitlar.size() + " kayit, " + gecikmis + " gecikmis");
+		lblToplam.setText("Toplam " + kayitlar.size() + " kayit, " + gecikmis + " gecikmis, toplam ceza " + toplamCeza + " TL");
 	}
 }
